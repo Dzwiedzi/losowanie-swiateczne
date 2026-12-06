@@ -1,0 +1,22 @@
+services:
+  losowanie:
+    # Możesz użyć gotowego obrazu z Docker Hub (po dodaniu sekretów w GitHub Actions)
+    # lub obrazu z GHCR: ghcr.io/dzwiedzi/losowanie-swiateczne:latest
+    image: ghcr.io/dzwiedzi/losowanie-swiateczne:latest
+    build: .
+    container_name: losowanie-swiateczne
+    restart: unless-stopped
+    ports:
+      - "3080:3000"
+    environment:
+      - PORT=3000
+      - DATA_DIR=/app/data
+      - TRUST_PROXY=true
+      # Zmień poniższe hasło przed uruchomieniem i wystawieniem przez Cloudflare!
+      - ADMIN_PASSWORD=zmien-mnie-na-bezpieczne-haslo
+      # Opcjonalnie: stały klucz podpisujący sesje admina (losowy ciąg znaków)
+      # - SESSION_SECRET=losowy-dlugi-ciag-znakow
+      - EVENT_TITLE=Rodzinne Losowanie Prezentów
+    volumes:
+      # Na Unraid możesz zmienić ./data na /mnt/user/appdata/losowanie-swiateczne
+      - ./data:/app/data

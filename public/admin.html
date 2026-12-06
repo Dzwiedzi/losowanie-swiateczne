@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="pl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Panel Admina — Świąteczne Losowanie</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <canvas id="snow-canvas" aria-hidden="true"></canvas>
+
+    <header class="topbar">
+      <a class="topbar-brand" href="/">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M12 2L14.4 8.2L21 8.8L16 13.1L17.5 19.6L12 16.1L6.5 19.6L8 13.1L3 8.8L9.6 8.2L12 2Z" fill="#E8B86D" />
+        </svg>
+        <span>Świąteczne Losowanie</span>
+      </a>
+      <div class="topbar-actions">
+        <a class="pill-btn" href="/">Strona dla rodziny</a>
+        <button id="logout-btn" type="button" class="pill-btn hidden">Wyloguj</button>
+      </div>
+    </header>
+
+    <main class="admin-shell">
+      <section id="login-section" class="admin-panel login-card hidden">
+        <h1 class="panel-heading">Panel organizatora</h1>
+        <p class="muted-note" style="margin-bottom: 18px">
+          Zaloguj się hasłem administratora, aby dodać uczestników, ustawić domy rodzinne i uruchomić losowanie.
+        </p>
+        <form id="login-form" class="form-stack">
+          <label class="field-label" for="admin-password">Hasło administratora</label>
+          <input
+            id="admin-password"
+            class="admin-input"
+            type="password"
+            autocomplete="current-password"
+            required
+          />
+          <button class="btn-primary" type="submit">Zaloguj do panelu</button>
+          <p id="login-error" class="feedback-msg error hidden" role="alert"></p>
+        </form>
+      </section>
+
+      <section id="dashboard-section" class="hidden">
+        <div class="admin-header">
+          <div>
+            <h1 class="admin-title">Panel organizatora losowania</h1>
+            <p class="admin-subtitle">
+              Osoby przypisane do tego samego domu (np. małżeństwo i dzieci) nigdy nie wylosują siebie nawzajem.
+            </p>
+          </div>
+          <div id="global-toast" class="feedback-msg success hidden" role="status"></div>
+        </div>
+
+        <p id="default-pw-warning" class="feedback-msg info hidden" style="margin-bottom: 20px">
+          Używasz domyślnego hasła administratora (<code>swieta2026</code>). Przed udostępnieniem strony przez Cloudflare ustaw własne <code>ADMIN_PASSWORD</code> w konfiguracji kontenera Docker na Unraid.
+        </p>
+
+        <div class="admin-grid">
+          <!-- Households / Families -->
+          <section class="admin-panel">
+            <h2 class="panel-heading">1. Rodziny / Domy</h2>
+            <p class="muted-note" style="margin-bottom: 14px">
+              Utwórz domy rodzinne (np. „Dom Ani i Piotra”). Członkowie jednego domu będą losować prezenty wyłącznie dla osób spoza swojego domu.
+            </p>
+            <form id="household-form" class="form-row">
+              <input
+                id="household-name"
+                class="admin-input"
+                type="text"
+                placeholder="Nazwa domu, np. Rodzina Kowalskich"
+                maxlength="80"
+                required
+              />
+              <button class="btn-secondary" type="submit" style="flex: 0 0 auto">Dodaj dom</button>
+            </form>
+            <div id="household-list" class="chip-list"></div>
+          </section>
+
+          <!-- Event Settings -->
+          <section class="admin-panel">
+            <h2 class="panel-heading">2. Ustawienia i budżet</h2>
+            <form id="settings-form" class="form-stack">
+              <div>
+                <label class="field-label" for="setting-title">Nagłówek strony</label>
+                <input id="setting-title" class="admin-input" type="text" maxlength="120" required />
+              </div>
+              <div>
+                <label class="field-label" for="setting-subtitle">Opis powitalny</label>
+                <input id="setting-subtitle" class="admin-input" type="text" maxlength="240" />
+              </div>
+              <div>
+                <label class="field-label" for="setting-budget">Informacja na wylosowanym bileciku (opcjonalnie)</label>
+                <input
+                  id="setting-budget"
+                  class="admin-input"
+                  type="text"
+                  placeholder="np. Budżet na prezent: ok. 100 zł"
+                  maxlength="240"
+                />
+              </div>
+              <button class="btn-secondary" type="submit">Zapisz ustawienia</button>
+            </form>
+          </section>
+
+          <!-- Participants -->
+          <section class="admin-panel admin-panel-wide">
+            <h2 class="panel-heading">
+              <span>3. Uczestnicy losowania</span>
+              <span id="participant-count" class="muted-note">0 osób</span>
+            </h2>
+
+            <form id="participant-form" class="form-row">
+              <input
+                id="participant-name"
+                class="admin-input"
+                type="text"
+                placeholder="Imię (lub imię i nazwisko), np. Ciocia Kasia"
+                maxlength="80"
+                required
+              />
+              <select id="participant-household" class="admin-select">
+                <option value="">Bez przypisanego domu (może wylosować każdego)</option>
+              </select>
+              <button class="btn-primary" type="submit" style="flex: 0 0 auto">Dodaj uczestnika</button>
+            </form>
+
+            <table class="participant-table" id="participants-table">
+              <thead>
+                <tr>
+                  <th>Imię uczestnika</th>
+                  <th>Dom / Rodzina</th>
+                  <th style="width: 120px">Akcje</th>
+                </tr>
+              </thead>
+              <tbody id="participants-tbody"></tbody>
+            </table>
+            <p id="participants-empty" class="muted-note hidden" style="margin-top: 14px">
+              Dodaj co najmniej 2 uczestników, aby móc przeprowadzić losowanie.
+            </p>
+          </section>
+
+          <!-- Draw Execution -->
+          <section class="admin-panel admin-panel-wide">
+            <h2 class="panel-heading">4. Zatwierdzenie i losowanie</h2>
+            <div class="draw-banner">
+              <div>
+                <div id="draw-status-text" style="font-weight: 600"></div>
+                <p id="feasibility-text" class="muted-note"></p>
+              </div>
+              <div class="actions-inline">
+                <button id="run-draw-btn" class="btn-primary" type="button">
+                  Zatwierdź i wylosuj
+                </button>
+                <button id="clear-draw-btn" class="btn-danger hidden" type="button">
+                  Wyczyść losowanie
+                </button>
+              </div>
+            </div>
+          </section>
+
+          <!-- Passwords Output -->
+          <section id="passwords-panel" class="admin-panel admin-panel-wide hidden">
+            <h2 class="panel-heading">
+              <span>5. Prywatne hasła dla rodziny</span>
+              <div class="actions-inline">
+                <button id="copy-all-btn" class="btn-secondary" type="button">
+                  Kopiuj wszystkie hasła
+                </button>
+                <button id="toggle-spoilers-btn" class="btn-secondary" type="button">
+                  Pokaż pary (spoiler)
+                </button>
+              </div>
+            </h2>
+            <p class="muted-note" style="margin-bottom: 12px">
+              Wyślij każdej osobie jej prywatne hasło (SMS-em, na WhatsAppie lub Messengerze). Po wpisaniu na stronie głównej zobaczy swoje imię i osobę, której kupuje prezent.
+            </p>
+            <table class="participant-table">
+              <thead>
+                <tr>
+                  <th>Uczestnik</th>
+                  <th>Dom</th>
+                  <th>Prywatne hasło</th>
+                  <th>Status</th>
+                  <th id="spoiler-col-header" class="hidden">Wylosowana osoba</th>
+                  <th>Udostępnij</th>
+                </tr>
+              </thead>
+              <tbody id="passwords-tbody"></tbody>
+            </table>
+          </section>
+        </div>
+      </section>
+    </main>
+
+    <script src="/tree.js"></script>
+    <script src="/admin.js"></script>
+  </body>
+</html>

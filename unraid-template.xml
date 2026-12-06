@@ -1,0 +1,26 @@
+<?xml version="1.0"?>
+<Container version="2">
+  <Name>losowanie-swiateczne</Name>
+  <Repository>ghcr.io/dzwiedzi/losowanie-swiateczne:latest</Repository>
+  <Registry>https://ghcr.io/dzwiedzi/losowanie-swiateczne</Registry>
+  <Network>bridge</Network>
+  <Shell>sh</Shell>
+  <Privileged>false</Privileged>
+  <Project>https://github.com/Dzwiedzi/losowanie-swiateczne</Project>
+  <Overview>Świąteczna aplikacja do losowania prezentów w rodzinie z podziałem na domy/rodziny, prywatnymi hasłami dla uczestników i osobnym panelem admina (/admin). Gotowa pod Cloudflare Tunnel.</Overview>
+  <Category>Tools:</Category>
+  <WebUI>http://[IP]:[PORT:3000]/</WebUI>
+  <TemplateURL/>
+  <Icon/>
+  <ExtraParams/>
+  <PostArgs/>
+  <DonateText/>
+  <DonateLink/>
+  <Requires/>
+  <Config Name="Port aplikacji" Target="3000" Default="3080" Mode="tcp" Description="Port, pod którym aplikacja działa na Unraid (np. 3080 -> 3000)" Type="Port" Display="always" Required="true" Mask="false">3080</Config>
+  <Config Name="Dane losowania (appdata)" Target="/app/data" Default="/mnt/user/appdata/losowanie-swiateczne" Mode="rw" Description="Katalog zapisu uczestników, domów i wyników losowania (state.json)" Type="Path" Display="always" Required="true" Mask="false">/mnt/user/appdata/losowanie-swiateczne</Config>
+  <Config Name="Hasło panelu admina" Target="ADMIN_PASSWORD" Default="zmien-mnie-na-bezpieczne-haslo" Mode="" Description="Hasło do panelu administratora pod adresem /admin" Type="Variable" Display="always" Required="true" Mask="true">zmien-mnie-na-bezpieczne-haslo</Config>
+  <Config Name="Domyślny tytuł strony" Target="EVENT_TITLE" Default="Rodzinne Losowanie Prezentów" Mode="" Description="Tytuł wyświetlany na stronie głównej" Type="Variable" Display="always" Required="false" Mask="false">Rodzinne Losowanie Prezentów</Config>
+  <Config Name="Zaufaj nagłówkom proxy (Cloudflare)" Target="TRUST_PROXY" Default="true" Mode="" Description="Wymagane dla poprawnej obsługi HTTPS i limitu prób za Cloudflare Tunnel" Type="Variable" Display="advanced" Required="false" Mask="false">true</Config>
+  <Config Name="Sekret sesji (opcjonalnie)" Target="SESSION_SECRET" Default="" Mode="" Description="Opcjonalny stały losowy ciąg znaków do podpisywania ciasteczek sesji" Type="Variable" Display="advanced" Required="false" Mask="true"/>
+</Container>

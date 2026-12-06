@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="pl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Rodzinne Losowanie Prezentów</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <canvas id="snow-canvas" aria-hidden="true"></canvas>
+
+    <header class="topbar">
+      <a class="topbar-brand" href="/">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M12 2L14.4 8.2L21 8.8L16 13.1L17.5 19.6L12 16.1L6.5 19.6L8 13.1L3 8.8L9.6 8.2L12 2Z" fill="#E8B86D" />
+        </svg>
+        <span id="brand-title">Świąteczne Losowanie</span>
+      </a>
+      <div class="topbar-actions">
+        <button id="sound-toggle" type="button" class="pill-btn" aria-pressed="true">
+          <span aria-hidden="true">🔔</span>
+          <span id="sound-label">Dźwięk: włączony</span>
+        </button>
+        <a class="pill-btn" href="/admin">Panel admina</a>
+      </div>
+    </header>
+
+    <main class="stage">
+      <section class="tree-showcase" aria-label="Interaktywna choinka świąteczna">
+        <div class="tree-aura" aria-hidden="true"></div>
+        <svg
+          id="christmas-tree"
+          class="tree-svg"
+          viewBox="0 0 400 470"
+          xmlns="http://www.w3.org/2000/svg"
+        >
+          <defs>
+            <radialGradient id="starGlow" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stop-color="#FFF5C8" stop-opacity="0.95" />
+              <stop offset="50%" stop-color="#E8B86D" stop-opacity="0.35" />
+              <stop offset="100%" stop-color="#E8B86D" stop-opacity="0" />
+            </radialGradient>
+            <linearGradient id="pineDark" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#225742" />
+              <stop offset="100%" stop-color="#113124" />
+            </linearGradient>
+            <linearGradient id="pineMid" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#2A6B51" />
+              <stop offset="100%" stop-color="#163E2E" />
+            </linearGradient>
+            <linearGradient id="pineTop" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#357F60" />
+              <stop offset="100%" stop-color="#1B4B37" />
+            </linearGradient>
+            <linearGradient id="trunkGrad" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0%" stop-color="#4A2B1D" />
+              <stop offset="50%" stop-color="#6A3F2B" />
+              <stop offset="100%" stop-color="#3C2115" />
+            </linearGradient>
+          </defs>
+
+          <!-- Soft snow ground shadow -->
+          <ellipse cx="200" cy="436" rx="148" ry="18" fill="rgba(251, 246, 236, 0.12)" />
+
+          <!-- Tree trunk -->
+          <rect x="178" y="362" width="44" height="62" rx="6" fill="url(#trunkGrad)" />
+
+          <!-- Bottom boughs -->
+          <path
+            d="M200 184 C162 246 105 316 58 372 C108 386 155 391 200 391 C245 391 292 386 342 372 C295 316 238 246 200 184 Z"
+            fill="url(#pineDark)"
+            stroke="#367C5E"
+            stroke-opacity="0.35"
+            stroke-width="1.5"
+          />
+          <!-- Middle boughs -->
+          <path
+            d="M200 120 C166 176 122 232 82 288 C124 300 164 305 200 305 C236 305 276 300 318 288 C278 232 234 176 200 120 Z"
+            fill="url(#pineMid)"
+            stroke="#42916F"
+            stroke-opacity="0.35"
+            stroke-width="1.5"
+          />
+          <!-- Upper boughs -->
+          <path
+            d="M200 58 C176 102 142 152 108 206 C140 216 172 220 200 220 C228 220 260 216 292 206 C258 152 224 102 200 58 Z"
+            fill="url(#pineTop)"
+            stroke="#50A882"
+            stroke-opacity="0.35"
+            stroke-width="1.5"
+          />
+
+          <!-- Golden garlands -->
+          <path
+            d="M135 168 Q200 202 265 168"
+            fill="none"
+            stroke="#E8B86D"
+            stroke-width="2.6"
+            stroke-dasharray="4 5"
+            stroke-linecap="round"
+            opacity="0.82"
+          />
+          <path
+            d="M104 252 Q200 296 296 252"
+            fill="none"
+            stroke="#E8B86D"
+            stroke-width="2.8"
+            stroke-dasharray="4 5"
+            stroke-linecap="round"
+            opacity="0.82"
+          />
+          <path
+            d="M78 338 Q200 388 322 338"
+            fill="none"
+            stroke="#E8B86D"
+            stroke-width="3"
+            stroke-dasharray="4 6"
+            stroke-linecap="round"
+            opacity="0.82"
+          />
+
+          <!-- Twinkling fairy lights -->
+          <g>
+            <circle class="fairy-light" style="--twinkle-dur: 2.3s; --twinkle-delay: 0.1s" cx="176" cy="118" r="3.4" fill="#FFF0B8" />
+            <circle class="fairy-light" style="--twinkle-dur: 2.9s; --twinkle-delay: 0.7s" cx="226" cy="134" r="3.4" fill="#FFD17A" />
+            <circle class="fairy-light" style="--twinkle-dur: 2.4s; --twinkle-delay: 1.2s" cx="152" cy="192" r="3.8" fill="#FFF0B8" />
+            <circle class="fairy-light" style="--twinkle-dur: 3.1s; --twinkle-delay: 0.3s" cx="204" cy="182" r="3.5" fill="#FF9E8A" />
+            <circle class="fairy-light" style="--twinkle-dur: 2.6s; --twinkle-delay: 0.9s" cx="250" cy="204" r="3.8" fill="#FFD17A" />
+            <circle class="fairy-light" style="--twinkle-dur: 2.5s; --twinkle-delay: 1.5s" cx="122" cy="272" r="4" fill="#FFF0B8" />
+            <circle class="fairy-light" style="--twinkle-dur: 3.2s; --twinkle-delay: 0.4s" cx="182" cy="264" r="3.6" fill="#FFD17A" />
+            <circle class="fairy-light" style="--twinkle-dur: 2.7s; --twinkle-delay: 1.1s" cx="238" cy="276" r="4" fill="#FFF0B8" />
+            <circle class="fairy-light" style="--twinkle-dur: 2.2s; --twinkle-delay: 0.6s" cx="284" cy="284" r="3.6" fill="#FF9E8A" />
+            <circle class="fairy-light" style="--twinkle-dur: 2.8s; --twinkle-delay: 1.4s" cx="98" cy="354" r="4.2" fill="#FFD17A" />
+            <circle class="fairy-light" style="--twinkle-dur: 2.4s; --twinkle-delay: 0.2s" cx="156" cy="348" r="3.8" fill="#FFF0B8" />
+            <circle class="fairy-light" style="--twinkle-dur: 3s; --twinkle-delay: 0.8s" cx="216" cy="356" r="4.2" fill="#FFD17A" />
+            <circle class="fairy-light" style="--twinkle-dur: 2.5s; --twinkle-delay: 1.3s" cx="272" cy="350" r="3.8" fill="#FFF0B8" />
+            <circle class="fairy-light" style="--twinkle-dur: 2.9s; --twinkle-delay: 0.5s" cx="312" cy="360" r="4" fill="#FF9E8A" />
+          </g>
+
+          <!-- Interactive Star on top -->
+          <g class="tree-star">
+            <circle cx="200" cy="40" r="34" fill="url(#starGlow)" />
+            <path
+              d="M200 12 L207.8 28.8 L226 31.2 L212.6 43.8 L216 62 L200 53.2 L184 62 L187.4 43.8 L174 31.2 L192.2 28.8 Z"
+              fill="#F6CA70"
+              stroke="#FFF3C8"
+              stroke-width="1.4"
+            />
+          </g>
+
+          <!-- Interactive glass ornaments (click to toggle glow + sparkles) -->
+          <g class="ornament lit" data-cx="198" data-cy="142" style="color: #E3535B">
+            <circle cx="198" cy="142" r="10.5" fill="#C93A42" />
+            <circle cx="194.5" cy="138.5" r="3" fill="rgba(255,255,255,0.45)" />
+          </g>
+          <g class="ornament" data-cx="154" data-cy="176" style="color: #F3C66F">
+            <circle cx="154" cy="176" r="9.5" fill="#E2AC52" />
+            <circle cx="151" cy="173" r="2.7" fill="rgba(255,255,255,0.48)" />
+          </g>
+          <g class="ornament lit" data-cx="244" data-cy="182" style="color: #7CC0DA">
+            <circle cx="244" cy="182" r="9.5" fill="#4E95B3" />
+            <circle cx="241" cy="179" r="2.7" fill="rgba(255,255,255,0.45)" />
+          </g>
+          <g class="ornament" data-cx="172" data-cy="236" style="color: #F3C66F">
+            <circle cx="172" cy="236" r="11" fill="#E8B86D" />
+            <circle cx="168.5" cy="232.5" r="3.2" fill="rgba(255,255,255,0.48)" />
+          </g>
+          <g class="ornament lit" data-cx="228" data-cy="240" style="color: #E3535B">
+            <circle cx="228" cy="240" r="11" fill="#B8323A" />
+            <circle cx="224.5" cy="236.5" r="3.2" fill="rgba(255,255,255,0.45)" />
+          </g>
+          <g class="ornament" data-cx="118" data-cy="288" style="color: #E3535B">
+            <circle cx="118" cy="288" r="10" fill="#C93A42" />
+            <circle cx="115" cy="285" r="2.8" fill="rgba(255,255,255,0.45)" />
+          </g>
+          <g class="ornament lit" data-cx="274" data-cy="290" style="color: #F3C66F">
+            <circle cx="274" cy="290" r="10" fill="#DFAA50" />
+            <circle cx="271" cy="287" r="2.8" fill="rgba(255,255,255,0.45)" />
+          </g>
+          <g class="ornament" data-cx="144" data-cy="334" style="color: #7CC0DA">
+            <circle cx="144" cy="334" r="11.5" fill="#4E95B3" />
+            <circle cx="140.5" cy="330.5" r="3.3" fill="rgba(255,255,255,0.45)" />
+          </g>
+          <g class="ornament lit" data-cx="202" data-cy="322" style="color: #F3C66F">
+            <circle cx="202" cy="322" r="11.5" fill="#E8B86D" />
+            <circle cx="198.5" cy="318.5" r="3.3" fill="rgba(255,255,255,0.45)" />
+          </g>
+          <g class="ornament" data-cx="256" data-cy="336" style="color: #E3535B">
+            <circle cx="256" cy="336" r="11.5" fill="#B8323A" />
+            <circle cx="252.5" cy="332.5" r="3.3" fill="rgba(255,255,255,0.45)" />
+          </g>
+
+          <!-- Interactive wrapped gifts under the tree -->
+          <g class="gift-box" data-cx="126" data-cy="404">
+            <rect x="98" y="394" width="56" height="40" rx="5" fill="#B8323A" />
+            <rect x="95" y="388" width="62" height="11" rx="3" fill="#CA3E47" />
+            <rect x="121" y="388" width="10" height="46" fill="#E8B86D" />
+            <rect x="98" y="410" width="56" height="8" fill="#E8B86D" />
+            <path d="M126 388 C118 377 109 384 126 388 C143 384 134 377 126 388 Z" fill="#F3C978" />
+          </g>
+
+          <g class="gift-box" data-cx="268" data-cy="406">
+            <rect x="244" y="398" width="48" height="36" rx="5" fill="#2A6B51" />
+            <rect x="241" y="392" width="54" height="10" rx="3" fill="#358264" />
+            <rect x="263" y="392" width="9" height="42" fill="#FBF6EC" />
+            <rect x="244" y="412" width="48" height="7" fill="#FBF6EC" />
+            <path d="M267.5 392 C260 382 252 388 267.5 392 C283 388 275 382 267.5 392 Z" fill="#FBF6EC" />
+          </g>
+
+          <g class="gift-box" data-cx="206" data-cy="415">
+            <rect x="184" y="408" width="44" height="30" rx="4" fill="#D49B42" />
+            <rect x="181" y="403" width="50" height="9" rx="3" fill="#E8B86D" />
+            <rect x="202" y="403" width="8" height="35" fill="#9F232B" />
+            <path d="M206 403 C199 395 193 400 206 403 C219 400 213 395 206 403 Z" fill="#B8323A" />
+          </g>
+
+          <!-- Sparkles spawned on click -->
+          <g id="sparkle-layer"></g>
+        </svg>
+        <p class="tree-hint">Kliknij gwiazdę, bombki lub prezenty pod choinką, aby je rozświetlić.</p>
+      </section>
+
+      <section class="entry-panel" aria-live="polite">
+        <div id="entry-view">
+          <h1 id="event-title" class="hero-title">Rodzinne Losowanie Prezentów</h1>
+          <p id="event-subtitle" class="hero-subtitle">
+            Wpisz swoje prywatne hasło, aby otworzyć świąteczną kopertę.
+          </p>
+
+          <p id="no-draw-notice" class="feedback-msg info hidden">
+            Losowanie jeszcze się nie odbyło. Organizator wkrótce zatwierdzi listę i rozda hasła.
+          </p>
+
+          <form id="reveal-form" class="code-form" autocomplete="off">
+            <label class="field-label" for="code-input">Twoje prywatne hasło</label>
+            <input
+              id="code-input"
+              class="code-input"
+              type="text"
+              name="code"
+              placeholder="np. K7M9-P4X2"
+              maxlength="24"
+              required
+            />
+            <button id="reveal-submit" class="btn-primary" type="submit">
+              Otwórz moją kopertę
+            </button>
+            <p id="reveal-error" class="feedback-msg error hidden" role="alert"></p>
+          </form>
+        </div>
+
+        <div id="reveal-view" class="reveal-card hidden">
+          <div class="wax-seal" aria-hidden="true">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+              <path
+                d="M12 3L14.5 8.5L20.5 9.2L16 13.3L17.2 19.2L12 16.2L6.8 19.2L8 13.3L3.5 9.2L9.5 8.5L12 3Z"
+                fill="currentColor"
+              />
+            </svg>
+          </div>
+          <h2 id="reveal-greeting" class="reveal-greeting">Cześć!</h2>
+          <p class="reveal-lead">To jest Twoje losowanie. W tym roku kupujesz prezent dla:</p>
+          <div class="reveal-recipient-box">
+            <p id="reveal-recipient" class="reveal-recipient"></p>
+          </div>
+          <p id="reveal-note" class="reveal-note hidden"></p>
+          <button id="reveal-reset" type="button" class="reveal-reset-btn">
+            Sprawdź inne hasło
+          </button>
+        </div>
+      </section>
+    </main>
+
+    <script src="/tree.js"></script>
+    <script src="/app.js"></script>
+  </body>
+</html>
